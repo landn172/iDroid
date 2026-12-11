@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package dev.idroid.panel;
+package local.runnerlab.panel;
 
 import android.content.Context;
 import android.system.ErrnoException;
@@ -48,6 +48,8 @@ final class Kernel {
         String ikernel = c.getApplicationInfo().nativeLibraryDir + "/libikernel.so";
         java.util.List<String> cmd = new java.util.ArrayList<>();
         cmd.add(ikernel);
+        cmd.add("--panel-port");
+        cmd.add(Integer.toString(PanelLink.PORT));
         cmd.add("--root");
         cmd.add(new File(home, "root").getPath());
         cmd.add("--battery-socket");
