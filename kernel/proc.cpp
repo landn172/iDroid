@@ -710,6 +710,8 @@ static thread_local Cred t_cred;
 
 static bool assumed() { return t_assumed_by && t_assumed_by == self().pid; }
 
+const Cred* assumed_cred() { return assumed() ? &t_cred : nullptr; }
+
 Cred& cred() { return assumed() ? t_cred : self().cred; }
 
 int assume_identity(uint32_t uid, uint32_t gid) {

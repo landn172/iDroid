@@ -1590,10 +1590,11 @@ Sys bsd(Ctx& c, int n, const uint64_t* a) {
       return Sys::fail(d::ETIMEDOUT_);
     }
     case B_gettid: {
-      // gettid(uid*, gid*): per-thread credentials; none set
-      if (a[0]) { int32_t m = -1; memcpy(gp<uint8_t>(a[0]), &m, 4); }
-      if (a[1]) { int32_t m = -1; memcpy(gp<uint8_t>(a[1]), &m, 4); }
-      return Sys::fail(d::ESRCH_);
+      const proc::Cred* identity = proc::assumed_cred();
+      if (!identity) return Sys::fail(d::ESRCH_);
+      if (!copy_out(a[0], &identity->ruid, sizeof(identity->ruid)) ||
+          !copy_out(a[1], &identity->rgid, sizeof(identity->rgid))) return Sys::fail(d::EFAULT_);
+      return Sys::ok();
     }
     case B_psynch_mutexwait: return psynch_mutexwait(a[0]);
     case B_psynch_mutexdrop: return psynch_mutexdrop(a[0]);
